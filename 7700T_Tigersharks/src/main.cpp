@@ -44,6 +44,9 @@ int AutonSelected = 0;
 /*  function is only called once after the V5 has been powered on and        */
 /*  not every time that the robot is disabled.                               */
 /*---------------------------------------------------------------------------*/
+void preAutonClaw(float speed){
+	wratchet_claw.spin(forward, speed, pct);
+}
 
 void liftUp(float speed, int wt){
   LeftLiftOne.spin(fwd, speed, percent);
@@ -147,24 +150,6 @@ void dpinchdrive(float target){
 	}
 
 void pinchdrive(float target){
-	float position=0;
-	float error=target-position;
-	float kp=2.5;
-	float speed=kp*error;
-	float accuracy=0.4;
-	frontLeft.setPosition(0.0,rev);
-
-	while(fabs(error)>accuracy){
-		Drive(speed, speed, 10);
-		position=frontLeft.position(rev) * pi * gear_ratio * wheel_diameter;
-		error=target-position;
-		speed=kp*error;	
-
-	}
-	Brake();
-}
-
-void pinchdriveTwo(float target){
 	float position=0;
 	float error=target-position;
 	float kp=5;
@@ -295,21 +280,17 @@ void updateMotorMonitor() {
 
 //__________________________________EOF___________________________________________
 void pre_auton(void) {
-	
-
-   drawAutonButtons();
-  updateMotorMonitor(); //check
-
-  // Keep checking for touches until the match starts
-  while (!Competition.isEnabled()) {
-    checkAutonTouch();
-    updateMotorMonitor(); // Keeps motor temps live while sitting on the field
-    wait(50, msec);
-  }
-
-
-  // All activities that occur before the competition starts
-  // Example: clearing encoders, setting servo positions, ...
+	drawAutonButtons();
+	updateMotorMonitor(); //check
+	//preAutonClaw(100, 5000);
+	// Keep checking for touches until the match starts
+//	while (!Competition.isEnabled()) {
+//		printf("pre_auton not enabled\n");
+//		updateMotorMonitor(); // Keeps motor temps live while sitting on the field
+//		wait(50, msec);
+//	}
+	// All activities that occur before the competition starts
+	// Example: clearing encoders, setting servo positions, ...
 }
 /*---------------------------------------------------------------------------*/
 /*                                                                           */
@@ -322,92 +303,22 @@ void pre_auton(void) {
 /*---------------------------------------------------------------------------*/
 
 void autonomous(void) {
-	switch (AutonSelected) {
 	AutonSelected = 2;
-	case 0:
-	wratchet_claw.spin(forward, 100, percent);
-	liftUp(40, 300);
-	liftUp(-40, 400);
-	wratchet_claw.spin(reverse, 100, percent);
-	break;
-	case 1:
-	//RED Driver side  
-	//stack first pin
-		wratchet_claw.spin(fwd, 30, percent);
-		liftUp(40, 300);
-		liftHold();
-		pinchdrive(11.8);
-		liftUp(-40, 600);
-		liftHold();
-		wratchet_claw.spin(reverse, 30, percent);
-	//go to toggle
-		pinchdrive(-9);
-		gyrosensorturn(40);	
-		pinchdrive(-13);
-		gyrosensorturn(90);
-		wait(250, msec);
-		Drive(100, 100, 600);
-		Drive(-40, -40, 200);
-		wait(250, msec); 
-		Drive(100, 100, 600);
-		wait(300, msec); 
-	//go to pin+cup
-		Drive(-10, -10, 300);
-		pinchdrive(-41);
-		gyrosensorturn(-89.5);
-		Sonar_Drive(40, 40);
-	//stack it
-		liftUp(30, 1000);
-		wait(250, msec); 
-		pinchdrive(8);
-		gyrosensorturn(90);
-		pinchdrive(19.4);
-		liftUp(-30, 500);
-		wratchet_claw.spin(reverse, 30, percent);
-	//go to second pin+cup
-		pinchdrive(-18.5);
-		liftUp(-30, 1000);
-		gyrosensorturn(-47);
-		Sonar_Drive(13, 13);
-		// pinchdrive(-39);
-		 Brake();
-		break;
-	case 2:
-	//RED adj. Station 15 second auton
-	//setup claw
-		liftUp(70, 300);
-		liftUp(-70, 300);
-	//stack pin
-		wratchet_claw.spin(fwd, 30, percent);
-		liftUp(40, 300);
-		liftHold();
-		pinchdrive(11.8);
-		liftUp(-40, 600);
-		liftHold();
-		wratchet_claw.spin(reverse, 30, percent);
-	//go to toggle
-		pinchdrive(-9);
-		gyrosensorturn(-40);	
-		pinchdrive(-13);
-		gyrosensorturn(-90);
-		wait(250, msec);
-	//toggle
-		Drive(100, 100, 600);
-		Drive(-40, -40, 200);
-		wait(250, msec); 
-		Drive(100, 100, 600);
-		wait(300, msec); 
-		Drive(-10, -10, 1000);
-		Brake();
-		break;
+	switch (AutonSelected) {
 
-case 3:
-	//Blue adjacent side 15 second auton
+	case 0:
+	// wratchet_claw.spin(forward, 100, percent);
+	// liftUp(40, 300);
+	// liftUp(-40, 400);
+	// wratchet_claw.spin(reverse, 100, percent);
+	// break;
+case 1:
+	//Driver Side: auton skills
 	//setup claw
-		wratchet_claw.spin(forward, 100, percent);
-		liftUp(100, 100);
-		liftUp(-100, 200);
-		wratchet_claw.spin(reverse, 100, percent);
+		//wratchet_claw.spin(reverse, 100, percent);
+		// liftUp(100, 100);
+		// liftUp(-100, 200);
+		//wratchet_claw.spin(forward, 100, percent);
 	//stack pin
 		liftUp(40, 1000);
 		liftHold();
@@ -416,9 +327,10 @@ case 3:
 		wratchet_claw.spin(forward, 30, percent);
 	//go to toggle
 		pinchdrive(-5);
+		wratchet_claw.stop();
 		gyrosensorturn(45);	
 		pinchdrive(-13);
-		gyrosensorturn(90);
+		gyrosensorturn(-90);
 		wait(250, msec);
 	//toggle
 		Drive(100, 100, 600);
@@ -429,100 +341,73 @@ case 3:
 		Drive(-10, -10, 1000);
 		wratchet_claw.stop();
 		Brake();
-
+	//Go to next stack
+		pinchdrive(41);
+		gyrosensorturn(-90);
+		wratchet_claw.spin(reverse, 100, percent);
+		Drive(20, 20, 2400);
+	break;
+case 2:
+	//Driver adj.: 15 second auton
+//setup claw
+		wratchet_claw.spin(reverse, 50, percent);
+	//stack pin
+		liftUp(20, 1000);
+		liftHold();
+		pinchdrive(11);
+		liftUp(-40, 1100);
+		wratchet_claw.spin(forward, 100, percent);
+		wait(200, msec);
+	//go to toggle
+		pinchdrive(-5);
+		wratchet_claw.stop();
+		gyrosensorturn(-45);	
+		pinchdrive(-13);
+		gyrosensorturn(-90);
+		wait(250, msec);
+	//toggle
+		Drive(100, 100, 600);
+		Drive(-50, -50, 200);
+		wait(250, msec); 
+		Drive(100, 100, 600);
+		wait(300, msec); 
+		Drive(-10, -10, 1200);
+		wratchet_claw.stop();
+		Brake();
 		break;
-case 4:
-	//auton left side 15 second auton
-	//RED Adjacent side  
+case 3:
+	//Driver Side: 15 second auton
 	//setup claw
-		liftUp(70, 300);
-		liftUp(-70, 300);
-	//stack first pin
-		wratchet_claw.spin(fwd, 30, percent);
-		liftUp(40, 300);
+		wratchet_claw.spin(reverse, 50, percent);
+	//stack pin
+		liftUp(20, 1000);
 		liftHold();
 		pinchdrive(11.8);
-		liftUp(-40, 600);
-		liftHold();
-		wratchet_claw.spin(reverse, 30, percent);
+		liftUp(-40, 1100);
+		wratchet_claw.spin(forward, 100, percent);
+		wait(200, msec);
 	//go to toggle
-		pinchdrive(-9);
-		gyrosensorturn(40);	
+		pinchdrive(-5);
+		wratchet_claw.stop();
+		gyrosensorturn(45);	
 		pinchdrive(-13);
 		gyrosensorturn(90);
 		wait(250, msec);
+	//toggle
 		Drive(100, 100, 600);
-		Drive(-40, -40, 200);
+		Drive(-50, -50, 200);
 		wait(250, msec); 
 		Drive(100, 100, 600);
 		wait(300, msec); 
-	//go to pin+cup
-		Drive(-10, -10, 300);
-		pinchdrive(-41);
-		gyrosensorturn(-89.5);
-		Sonar_Drive(40, 40);
-	//stack it
-		liftUp(30, 1000);
-		wait(250, msec); 
-		pinchdrive(8);
-		gyrosensorturn(90);
-		pinchdrive(19.4);
-		liftUp(-30, 500);
-		wratchet_claw.spin(reverse, 30, percent);
-	//go to second pin+cup
-		pinchdrive(-18.5);
-		liftUp(-30, 1000);
-		gyrosensorturn(-47);
-		Sonar_Drive(13, 13);
-		// pinchdrive(-39);
+		Drive(-10, -10, 1200);
+		wratchet_claw.stop();
 		Brake();
 		break;
-case 5:
+case 4:
 	//auton skills auton
-	//setup claw
-		liftUp(70, 300);
-		liftUp(-70, 300);
-	//go score preload
-		wratchet_claw.spin(fwd, 30, percent);
-		liftUp(40, 300);
-		liftHold();
-		pinchdriveTwo(11.8);
-		liftUp(-40, 600);
-		liftHold();
-		wratchet_claw.spin(reverse, 30, percent);
-	//toggle
-		pinchdriveTwo(-9);
-		gyrosensorturn(40);	
-		pinchdriveTwo(-13);
-		gyrosensorturn(90);
-		wait(250, msec);
-		Drive(100, 100, 600);
-		Drive(-40, -40, 200);
-	//get to pin+cup
-		wait(250, msec); 
-		Drive(100, 100, 600);
-		wait(300, msec); 
-		Drive(-10, -10, 300);
-		pinchdriveTwo(-41);
-		gyrosensorturn(-89.5);
-		Sonar_Drive(20,20);
-		liftUp(30, 1000);
-		wait(250, msec); 
-		pinchdrive(9);
-		gyrosensorturn(90);
-		pinchdrive(19.4);
-		liftUp(-30, 500);
-		wratchet_claw.spin(reverse, 30, percent);
-	//get to 2nd pin+cup
-		pinchdrive(-18.5);
-		liftUp(-30, 1000);
-		gyrosensorturn(-47);
-		Sonar_Drive(13, 13);
-		// pinchdrive(-39);
-		 Brake();
-		break;
-
+	Drive(0, 0, 0);
 	}
+
 		
 		
 
@@ -539,18 +424,23 @@ case 5:
 /*---------------------------------------------------------------------------*/
 void usercontrol(void) {
   // User control code here, inside the loop
-  float prct = 1;
+  float prct = 0.3;
   while (1) {
+	
 	double sonar_distance = sonar1.objectDistance(mm);
 	printf("distance = %0.2fmm\n ", sonar_distance);
 	wait(100, msec); 
     updateMotorMonitor(); 
 	// Select the speed mode FIRST
 	if (Potato_Controller.ButtonA.pressing()) {
-		prct = 0.40;
+		prct = 0.3;
+		Potato_Controller.Screen.clearLine(3);
+		Potato_Controller.Screen.print("SLOW 30 PERCENT");
 	}
 	else if (Potato_Controller.ButtonB.pressing()) {
-		prct = 1.0;
+		prct = 1;
+		Potato_Controller.Screen.clearLine(3);
+		Potato_Controller.Screen.print("FAST 100 PERCENT");
 	}
 float leftSpeed = Potato_Controller.Axis3.position();
 float rightSpeed = Potato_Controller.Axis2.position();
@@ -562,11 +452,6 @@ float rightCommand = rightSpeed * prct;
 // Drive the robot
 Drive(leftCommand, rightCommand, 10);
 
-// Display speed commands on the V5 Controller
-Potato_Controller.Screen.clearLine(1);
-Potato_Controller.Screen.setCursor(1, 1);
-Potato_Controller.Screen.print("Mode: %s",
-    prct == 0.25 ? "SLOW" : "NORMAL");
 //if (abs(leftSpeed)  || abs(rightSpeed) ) {
 //      Brain.Screen.clearLine(1);
 //      Brain.Screen.printAt(10, 30, "Axis3: %d | Axis2: %d", leftSpeed, rightSpeed);
@@ -628,6 +513,7 @@ int main() {
   Competition.drivercontrol(usercontrol);
 
   // Run the pre-autonomous function.
+  preAutonClaw(50);
   pre_auton();
 
   // Prevent main from exiting with an infinite loop.
