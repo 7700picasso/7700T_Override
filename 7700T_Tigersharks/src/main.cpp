@@ -284,11 +284,12 @@ void pre_auton(void) {
 	updateMotorMonitor(); //check
 	//preAutonClaw(100, 5000);
 	// Keep checking for touches until the match starts
-//	while (!Competition.isEnabled()) {
-//		printf("pre_auton not enabled\n");
-//		updateMotorMonitor(); // Keeps motor temps live while sitting on the field
-//		wait(50, msec);
-//	}
+	while (!Competition.isEnabled()) {
+		printf("pre_auton not enabled\n");
+		checkAutonTouch();
+		updateMotorMonitor(); // Keeps motor temps live while sitting on the field
+		wait(50, msec);
+	}
 	// All activities that occur before the competition starts
 	// Example: clearing encoders, setting servo positions, ...
 }
@@ -303,14 +304,14 @@ void pre_auton(void) {
 /*---------------------------------------------------------------------------*/
 
 void autonomous(void) {
-	AutonSelected = 2;
+	//AutonSelected = 0;
 	switch (AutonSelected) {
 
-	case 0:
-	// wratchet_claw.spin(forward, 100, percent);
-	// liftUp(40, 300);
-	// liftUp(-40, 400);
-	// wratchet_claw.spin(reverse, 100, percent);
+	// case 0:
+	// // wratchet_claw.spin(forward, 100, percent);
+	// // liftUp(40, 300);
+	// // liftUp(-40, 400);
+	// // wratchet_claw.spin(reverse, 100, percent);
 	// break;
 case 1:
 	//Driver Side: auton skills
@@ -348,13 +349,14 @@ case 1:
 		Drive(20, 20, 2400);
 	break;
 case 2:
+	Brain.Screen.print("auton 2 running"); 
 	//Driver adj.: 15 second auton
 //setup claw
 		wratchet_claw.spin(reverse, 50, percent);
 	//stack pin
 		liftUp(20, 1000);
 		liftHold();
-		pinchdrive(11);
+		pinchdrive(12);
 		liftUp(-40, 1100);
 		wratchet_claw.spin(forward, 100, percent);
 		wait(200, msec);
@@ -366,10 +368,10 @@ case 2:
 		gyrosensorturn(-90);
 		wait(250, msec);
 	//toggle
-		Drive(100, 100, 600);
+		Drive(100, 100, 300);
 		Drive(-50, -50, 200);
 		wait(250, msec); 
-		Drive(100, 100, 600);
+		Drive(60, 60, 250);
 		wait(300, msec); 
 		Drive(-10, -10, 1200);
 		wratchet_claw.stop();
