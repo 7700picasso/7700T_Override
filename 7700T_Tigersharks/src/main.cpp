@@ -469,10 +469,10 @@ Drive(leftCommand, rightCommand, 10);
 
 	}
 	else if (Potato_Controller.ButtonL2.pressing()) { 
-		LeftLiftOne.spin(reverse, 100, percent);
-  		LeftLiftTwo.spin(reverse, 100, percent);
-		RightLiftOne.spin(reverse, 100, pct); 
-		RightLiftTwo.spin(reverse, 100, pct); 
+		LeftLiftOne.spin(reverse,40, percent);
+  		LeftLiftTwo.spin(reverse, 40, percent);
+		RightLiftOne.spin(reverse, 40, pct); 
+		RightLiftTwo.spin(reverse, 40, pct); 
 
 	}
 	else { 
